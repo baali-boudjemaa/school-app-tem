@@ -1,0 +1,96 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows", "darwin", "darwin-arm64", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STAFF
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(STAFF)
+  createdAt DateTime @default(now())
+}
+
+model SchoolClass {
+  id        String    @id @default(cuid())
+  name      String // e.g. "Grade 5 - A"
+  level     String? // e.g. "Grade 5"
+  createdAt DateTime  @default(now())
+  students  Student[]
+  subjects  Subject[]
+}
+
+model Student {
+  id           String       @id @default(cuid())
+  firstName    String
+  lastName     String
+  dateOfBirth  DateTime?
+  guardianName String?
+  guardianPhone String?
+  address      String?
+  enrolledAt   DateTime     @default(now())
+  classId      String?
+  class        SchoolClass? @relation(fields: [classId], references: [id])
+  attendances  Attendance[]
+  grades       Grade[]
+}
+
+model Teacher {
+  id        String    @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String?   @unique
+  phone     String?
+  subjects  Subject[]
+}
+
+model Subject {
+  id        String       @id @default(cuid())
+  name      String
+  classId   String
+  class     SchoolClass  @relation(fields: [classId], references: [id])
+  teacherId String?
+  teacher   Teacher?     @relation(fields: [teacherId], references: [id])
+  grades    Grade[]
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  studentId String
+  student   Student          @relation(fields: [studentId], references: [id])
+  date      DateTime
+  status    AttendanceStatus @default(PRESENT)
+
+  @@unique([studentId, date])
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id])
+  score     Float
+  maxScore  Float    @default(100)
+  term      String // e.g. "Term 1"
+  createdAt DateTime @default(now())
+}

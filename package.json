@@ -1,0 +1,63 @@
+{
+  "name": "school-management-desktop",
+  "version": "1.0.0",
+  "description": "School management desktop app — Electron + Next.js + Prisma + embedded Postgres",
+  "main": "dist-electron/main.js",
+  "private": true,
+  "scripts": {
+    "dev:next": "next dev -p 3210",
+    "dev:electron": "tsc -p electron/tsconfig.json && electron .",
+    "dev": "concurrently -k \"npm:dev:next\" \"wait-on http://localhost:3210 && npm:dev:electron\"",
+    "build:next": "next build",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "build": "npm run build:next && npm run build:electron",
+    "dist": "npm run build && electron-builder",
+    "postinstall": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "embedded-postgres": "^17.0.0",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "@types/react": "^18.3.3",
+    "concurrently": "^8.2.2",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "prisma": "^5.20.0",
+    "typescript": "^5.5.3",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.yourorg.schoolmanagement",
+    "productName": "School Management",
+    "directories": {
+      "output": "release"
+    },
+    "asarUnpack": [
+      "node_modules/.prisma/**/*",
+      "node_modules/@prisma/client/**/*",
+      "node_modules/prisma/**/*",
+      "node_modules/embedded-postgres/**/*",
+      "node_modules/@embedded-postgres/**/*"
+    ],
+    "files": [
+      "dist-electron/**/*",
+      ".next/standalone/**/*",
+      ".next/static/**/*",
+      "prisma/**/*"
+    ],
+    "extraResources": [
+      { "from": ".next/standalone", "to": "app" },
+      { "from": "prisma", "to": "app/prisma" }
+    ],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg", "category": "public.app-category.education" },
+    "linux": { "target": "AppImage" }
+  }
+}
